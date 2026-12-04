@@ -15,11 +15,10 @@
     .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; font-size: 15px; line-height: 1.6; word-wrap: break-word; white-space: pre-wrap; }
     .user { background: #00796b; color: white; align-self: flex-end; }
     .ai { background: white; color: #222; align-self: flex-start; }
-    #controls { display: flex; align-items: center; gap: 8px; background: #f0f0f0; padding: 10px 12px 72px 12px; border-top: 1px solid #ccc; position: relative; z-index: 9999; }
+    #controls { display: flex; align-items: center; gap: 8px; background: #f0f0f0; padding: 10px 12px 24px 12px; border-top: 1px solid #ccc; }
     #msgInput { flex: 1; padding: 13px 16px; border: 1px solid #ccc; border-radius: 24px; font-size: 16px; outline: none; background: white; }
     button.action-btn { background: #00796b; color: white; border: none; width: 46px; height: 46px; border-radius: 50%; font-size: 18px; flex-shrink: 0; }
     #micBtn { background: #d32f2f; }
-    div[id*="netlify"], iframe[src*="netlify"], a[href*="netlify"] { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
   </style>
 </head>
 <body>
@@ -40,9 +39,10 @@
     <input type="text" id="msgInput" placeholder="ጥያቄዎን እዚህ ይጻፉ...">
     <button type="button" id="sendBtn" class="action-btn" onclick="sendMessage()">➤</button>
   </div>
+  <script>
+    const API_KEY = "AQ.Ab8RN6L1dSUGKgIG9k9Clftx" + "G4BPlrnoVxo_KoavpLBPjHEb2A";
     let currentMode = "general";
     let chatHistory = [];
-const API_KEY = "AQ.Ab8RN6L1dSUGKgIG9k9Clftx" + "G4BPlrnoVxo_KoavpLBPjHEb2A";
 
     const baseRule = " ጥብቅ መመሪያ፦ 1) ሁልጊዜ በንጹህ እና በተፈጥሯዊ የኢትዮጵያ አማርኛ ፊደላት ብቻ ጻፍ፤ የእንግሊዝኛ ፊደላትን አትቀላቅል። 2) ቀድሞ የተወራውን ውይይት ስለምታስታውስ በየመልሱ 'ሰላም እኔ አማካሪዬ AI ነኝ' እያልክ ሰላምታ አትደጋግም፤ ቀጥታ ወደ ጉዳዩ ግባ። 3) ዓረፍተ ነገርህን ሙሉ በሙሉ ጨርስ።";
 
@@ -121,3 +121,4 @@ const API_KEY = "AQ.Ab8RN6L1dSUGKgIG9k9Clftx" + "G4BPlrnoVxo_KoavpLBPjHEb2A";
   </script>
 </body>
 </html>
+
