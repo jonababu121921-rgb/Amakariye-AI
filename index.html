@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>አማካሪዬ AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #ece5dd; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+    header { background: linear-gradient(135deg, #00796b, #004d40); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; font-size: 19px; font-weight: bold; }
+    #tabs { display: flex; background: #004d40; padding: 8px; gap: 6px; }
+    .tab { flex: 1; background: rgba(255,255,255,0.15); color: white; border: none; padding: 9px 4px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+    .tab.active { background: #ffffff; color: #004d40; }
+    #chat { flex: 1; overflow-y: auto; padding: 14px 14px 20px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 82%; padding: 12px 14px; border-radius: 14px; font-size: 15px; line-height: 1.6; word-wrap: break-word; white-space: pre-wrap; }
+    .user { background: #00796b; color: white; align-self: flex-end; }
+    .ai { background: white; color: #222; align-self: flex-start; }
+    #controls { display: flex; align-items: center; gap: 8px; background: #f0f0f0; padding: 10px 12px 72px 12px; border-top: 1px solid #ccc; position: relative; z-index: 9999; }
+    #msgInput { flex: 1; padding: 13px 16px; border: 1px solid #ccc; border-radius: 24px; font-size: 16px; outline: none; background: white; }
+    button.action-btn { background: #00796b; color: white; border: none; width: 46px; height: 46px; border-radius: 50%; font-size: 18px; flex-shrink: 0; }
+    #micBtn { background: #d32f2f; }
+    div[id*="netlify"], iframe[src*="netlify"], a[href*="netlify"] { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <span>አማካሪዬ AI</span>
+    <span style="font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px;">ዝግጁ ነው ✓</span>
+  </header>
+  <div id="tabs">
+    <button type="button" class="tab active" onclick="setMode('general', this)">✨ አጠቃላይ</button>
+    <button type="button" class="tab" onclick="setMode('psych', this)">🧠 ሥነ-ልቦና</button>
+    <button type="button" class="tab" onclick="setMode('biz', this)">💼 ቢዝነስ</button>
+  </div>
+  <div id="chat">
+    <div class="msg ai">ሰላም! እኔ አማካሪዬ AI ነኝ። ከላይ ዘርፍ ይምረጡና በጽሑፍ ወይም በድምጽ ይጠይቁኝ።</div>
+  </div>
+  <div id="controls">
+    <button type="button" id="micBtn" class="action-btn" onclick="startVoice()">🎤</button>
+    <input type="text" id="msgInput" placeholder="ጥያቄዎን እዚህ ይጻፉ...">
+    <button type="button" id="sendBtn" class="action-btn" onclick="sendMessage()">➤</button>
+  </div>
+  <script>
+    const API_KEY ="AQ.Ab8RN6J3R5Lfm1tgLBczXB1mCKwbuzxdSfOYQsfSXQ_UJOnY9A";
+    let currentMode = "general";
+    let chatHistory = [];
+
+    const baseRule = " ጥብቅ መመሪያ፦ 1) ሁልጊዜ በንጹህ እና በተፈጥሯዊ የኢትዮጵያ አማርኛ ፊደላት ብቻ ጻፍ፤ የእንግሊዝኛ ፊደላትን አትቀላቅል። 2) ቀድሞ የተወራውን ውይይት ስለምታስታውስ በየመልሱ 'ሰላም እኔ አማካሪዬ AI ነኝ' እያልክ ሰላምታ አትደጋግም፤ ቀጥታ ወደ ጉዳዩ ግባ። 3) ዓረፍተ ነገርህን ሙሉ በሙሉ ጨርስ።";
+
+    const prompts = {
+      general: "አንተ አማካሪዬ AI የምትባል ብልህ የአማርኛ ረዳት ነህ።" + baseRule,
+      psych: "አንተ የሥነ-ልቦና አማካሪ ነህ። ተጠቃሚው የሚያነሳውን ጭንቀት ወይም የሕይወት ፈተና በጥልቀት ተረድተህ የሚያረጋጋና ተግባራዊ ምክር ስጥ።" + baseRule,
+      biz: "አንተ የቢዝነስ እና የሥራ ፈጠራ አማካሪ ነህ። በኢትዮጵያ ነባራዊ ሁኔታ ላይ የተመሰረተ ጠቃሚ የቢዝነስና የገቢ ማስገኛ ምክር ስጥ።" + baseRule
+    };
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      chatHistory = [];
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      const names = { general: "አጠቃላይ ረዳት", psych: "የሥነ-ልቦና አማካሪ", biz: "የቢዝነስ አማካሪ" };
+      addMessage("ወደ " + names[mode] + " ተቀይሯል። ጥያቄዎን ይጠይቁ።", "ai");
+    }
+
+    function addMessage(text, sender) {
+      const chat = document.getElementById('chat');
+      const div = document.createElement('div');
+      div.className = 'msg ' + sender;
+      div.innerText = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('msgInput');
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage(text, "user");
+      input.value = "";
+      const loadingMsg = addMessage("እያሰብኩ ነው...", "ai");
+
+      chatHistory.push({ role: "user", parts: [{ text: text }] });
+
+      try {
+        const endpoint = atob("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9nZW1pbmktMy41LWZsYXNoLWxpdGU6Z2VuZXJhdGVDb250ZW50");
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": API_KEY.trim() },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: prompts[currentMode] }] },
+            contents: chatHistory,
+            generationConfig: {
+              temperature: 0.6,
+              maxOutputTokens: 2048
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.error) {
+          chatHistory.pop();
+          loadingMsg.innerText = "ስህተት: " + data.error.message;
+          return;
+        }
+        const reply = data.candidates[0].content.parts[0].text;
+        chatHistory.push({ role: "model", parts: [{ text: reply }] });
+        loadingMsg.innerText = reply;
+      } catch (e) {
+        chatHistory.pop();
+        loadingMsg.innerText = "የግንኙነት ችግር: " + e.message;
+      }
+    }
+
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("ስልክዎ የድምጽ መቀበያውን አይደግፍም።"); return; }
+      const rec = new SR();
+      rec.lang = 'am-ET';
+      rec.onresult = (e) => { document.getElementById('msgInput').value = e.results[0][0].transcript; sendMessage(); };
+      rec.start();
+    }
+  </script>
+</body>
+</html>
